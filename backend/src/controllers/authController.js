@@ -3,6 +3,7 @@
 import jwt from "jsonwebtoken";
 import User from "../models/userModel.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { createGuestSession } from "../services/guestService.js";
 import {
     validateUsername,
     validateEmail,
@@ -96,4 +97,22 @@ export const login = asyncHandler(async (req, res) => {
 
     // STEP 5 — SEND RESPONSE
     successResponse( res, { user, token }, "Login successful", 200 );
+});
+
+// ================================================================
+// GUEST LOGIN
+// Opens a throwaway guest workspace filled with premade demo data.
+// Each visitor gets their own, so nothing one guest adds is visible
+// to another, and it is removed at local midnight.
+// ================================================================
+export const guestLogin = asyncHandler(async (req, res) => {
+
+    // STEP 1 — BUILD THE GUEST ACCOUNT AND ITS DEMO DATA
+    const user = await createGuestSession();
+
+    // STEP 2 — GENERATE TOKEN
+    const token = generateToken(user._id);
+
+    // STEP 3 — SEND RESPONSE
+    successResponse( res, { user, token }, "Guest session ready", 200 );
 });

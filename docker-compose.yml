@@ -1,9 +1,13 @@
-version: "3.9"
-
 services:
 
   backend:
     build: ./backend
+    # nodemon restarts the API whenever a source file changes.
+    # --legacy-watch polls, which is what makes file events cross
+    # the Windows bind mount into the container.
+    command: npx nodemon --legacy-watch --watch src --watch server.js server.js
+    environment:
+      - CHOKIDAR_USEPOLLING=true
     ports:
       - "3501:3501"
     volumes:
@@ -12,6 +16,9 @@ services:
 
   frontend:
     build: ./frontend
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=300
     ports:
       - "5173:5173"
     volumes:

@@ -16,3 +16,9 @@ export async function loginUser(payload: LoginPayload) {
 
     return response.data.data
 }
+
+export async function enterAsGuest() {
+    const response = await api.post<AuthSuccessResponse>("/auth/guest")
+
+    return response.data.data
+}
