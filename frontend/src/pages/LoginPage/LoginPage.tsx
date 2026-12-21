@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { loginUser } from "../../api/authAPI"
+import { enterAsGuest, loginUser } from "../../api/authAPI"
 import LegalModal from "../../components/reusableComp/LegalModal/LegalModal"
 import { useAuth } from "../../context/AuthContext"
 import { Icons } from "../../utils/iconLibrary"
@@ -10,15 +10,17 @@ import saveMoney from "../../assets/save-money.webp"
 
 interface LoginPageProps {
     onRegisterClick: () => void
+    onBackClick: () => void
 }
 
-function LoginPage({ onRegisterClick }: LoginPageProps) {
+function LoginPage({ onRegisterClick, onBackClick }: LoginPageProps) {
     const { setAuthToken } = useAuth()
     const [formData, setFormData] = useState({
         email: "",
         password: "",
     })
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isGuestLoading, setIsGuestLoading] = useState(false)
     const [errorMessage, setErrorMessage] = useState("")
     const [showPassword, setShowPassword] = useState(false)
     const [acceptedLegal, setAcceptedLegal] = useState(false)
@@ -82,6 +84,25 @@ function LoginPage({ onRegisterClick }: LoginPageProps) {
         )
     }
 
+    const handleGuestEntry = async () => {
+        setIsGuestLoading(true)
+        setErrorMessage("")
+
+        try {
+            const authData = await enterAsGuest()
+
+            setAuthToken(authData.token)
+        } catch (error: any) {
+            setErrorMessage(
+                error?.response?.data?.message ||
+                error?.message ||
+                "Could not open the guest workspace. Please try again."
+            )
+        } finally {
+            setIsGuestLoading(false)
+        }
+    }
+
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
 
@@ -110,12 +131,24 @@ function LoginPage({ onRegisterClick }: LoginPageProps) {
     return (
         <main className={styles.loginPage}>
             <section className={styles.loginShell}>
-                <div className={styles.logoCapsule}>
-                    <img
-                        src={logo}
-                        alt="ExTra Logo"
-                        className={styles.logoImage}
-                    />
+                <div className={styles.shellHeader}>
+                    <button
+                        type="button"
+                        className={styles.backButton}
+                        onClick={onBackClick}
+                        aria-label="Back to home"
+                        title="Back to home"
+                    >
+                        <Icons.back size={16} />
+                    </button>
+
+                    <div className={styles.logoCapsule}>
+                        <img
+                            src={logo}
+                            alt="ExTra Logo"
+                            className={styles.logoImage}
+                        />
+                    </div>
                 </div>
 
                 <div className={styles.panelGrid}>
@@ -201,32 +234,6 @@ function LoginPage({ onRegisterClick }: LoginPageProps) {
                                 </div>
                             </label>
 
-                        <button className="btnBase btnGreenSolid" type="submit">
-                            {isSubmitting ? "Logging In..." : "Login"}
-                        </button>
-                    </form>
-
-                        <div className={styles.helperRow}>
-                            <p className={styles.helperText}>
-                                Need an account?{" "}
-                                <button
-                                    className={styles.helperLink}
-                                    type="button"
-                                    onClick={onRegisterClick}
-                                >
-                                    Register here
-                                </button>
-                            </p>
-
-                            <button
-                                type="button"
-                                className={`${styles.helperLink} ${styles.forgotPasswordLink}`}
-                                onClick={() => setErrorMessage("Forgot password flow is coming soon.")}
-                            >
-                                Forgot password?
-                            </button>
-                        </div>
-
                         <label className={styles.legalConsent}>
                             <input
                                 type="checkbox"
@@ -253,6 +260,52 @@ function LoginPage({ onRegisterClick }: LoginPageProps) {
                                 </button>
                             </span>
                         </label>
+
+                        <div className={styles.actionRow}>
+                            <button
+                                className="btnBase btnGreenSolid"
+                                type="submit"
+                                disabled={isSubmitting || isGuestLoading}
+                            >
+                                {isSubmitting ? "Logging In..." : "Login"}
+                            </button>
+
+                            <button
+                                className={`btnBase ${styles.guestButton}`}
+                                type="button"
+                                onClick={handleGuestEntry}
+                                disabled={isSubmitting || isGuestLoading}
+                            >
+                                {isGuestLoading ? "Opening Demo..." : "Enter as Guest"}
+                            </button>
+                        </div>
+
+                        <p className={styles.guestHint}>
+                            Guest mode opens a shared demo workspace with sample entries,
+                            reminders and a savings goal. No account needed.
+                        </p>
+                    </form>
+
+                        <div className={styles.helperRow}>
+                            <p className={styles.helperText}>
+                                Need an account?{" "}
+                                <button
+                                    className={styles.helperLink}
+                                    type="button"
+                                    onClick={onRegisterClick}
+                                >
+                                    Register here
+                                </button>
+                            </p>
+
+                            <button
+                                type="button"
+                                className={`${styles.helperLink} ${styles.forgotPasswordLink}`}
+                                onClick={() => setErrorMessage("Forgot password flow is coming soon.")}
+                            >
+                                Forgot password?
+                            </button>
+                        </div>
 
                         {errorMessage && (
                             <div className={styles.warningCloud} role="alert">

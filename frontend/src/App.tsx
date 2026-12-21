@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import AppIntro from "./components/AppIntro/AppIntro";
 import RegisterPage from "./pages/RegisterPage/RegisterPage";
 import LoginPage from "./pages/LoginPage/LoginPage";
+import LandingPage from "./pages/LandingPage/LandingPage";
 import DashboardPage from "./pages/DashboardPage/DashboardPage";
 import SettingsPage from "./pages/SettingsPage/SettingsPage";
 import AppBackground from "./components/AppBackground/AppBackground";
@@ -10,7 +11,7 @@ import logo from "./assets/logo.webp";
 import styles from "./App.module.css";
 
 function App() {
-    const [authView, setAuthView] = useState<"register" | "login">("register")
+    const [authView, setAuthView] = useState<"landing" | "register" | "login">("landing")
     const [appView, setAppView] = useState<"dashboard" | "settings">("dashboard")
     const { token, user, isAuthLoading } = useAuth()
     const showDashboard = Boolean(token && user)
@@ -78,10 +79,21 @@ function App() {
                                     </div>
                                 </section>
                             </main>
+                        ) : authView === "landing" ? (
+                            <LandingPage
+                                onLoginClick={() => setAuthView("login")}
+                                onRegisterClick={() => setAuthView("register")}
+                            />
                         ) : authView === "login" ? (
-                            <LoginPage onRegisterClick={() => setAuthView("register")} />
+                            <LoginPage
+                                onRegisterClick={() => setAuthView("register")}
+                                onBackClick={() => setAuthView("landing")}
+                            />
                         ) : (
-                            <RegisterPage onLoginClick={() => setAuthView("login")} />
+                            <RegisterPage
+                                onLoginClick={() => setAuthView("login")}
+                                onBackClick={() => setAuthView("landing")}
+                            />
                         )}
                     </div>
                 )}

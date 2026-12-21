@@ -39,6 +39,13 @@ const reminderSchema = new mongoose.Schema(
             type: String,
             trim: true
         },
+        // Marks content created by the system, such as the guest
+        // demo data, so it can be told apart from what a user added.
+        systemKey: {
+            type: String,
+            trim: true,
+            default: null
+        },
         active: {
             type: Boolean,
             default: true
