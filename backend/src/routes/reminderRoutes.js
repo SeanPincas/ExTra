@@ -10,10 +10,11 @@ import {
 } from "../controllers/reminderController.js";
 
 import { protect } from "../middleware/auth.middleware.js";
+import { enforceGuestReminderLimit } from "../middleware/guestLimits.middleware.js";
 
 const router = express.Router();
 
-router.post("/", protect, createReminder);
+router.post("/", protect, enforceGuestReminderLimit, createReminder);
 router.get("/", protect, getReminders);
 router.put("/:id", protect, updateReminder);
 router.delete("/:id", protect, deleteReminder);

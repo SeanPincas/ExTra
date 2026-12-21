@@ -2,6 +2,9 @@
     height: auto;
     min-height: 0;
     min-width: 0;
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
     display: grid;
     grid-template-rows: auto;
     gap: 14px;
@@ -158,22 +161,24 @@
 
 .profileSettingsLayout {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 14px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 18px;
     align-items: start;
 }
 
 .avatarColumn {
     display: grid;
-    gap: 8px;
+    gap: 10px;
     justify-items: center;
+    align-content: start;
 }
 
 .avatarFrame {
     position: relative;
-    width: 78px;
-    height: 78px;
-    border-radius: 18px;
+    flex: none;
+    width: clamp(170px, 19vw, 248px);
+    height: clamp(170px, 19vw, 248px);
+    border-radius: 28px;
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(0, 0, 0, 0.28);
     overflow: hidden;
@@ -197,10 +202,10 @@
 
 .avatarEditBadge {
     position: absolute;
-    right: 4px;
-    bottom: 4px;
-    width: 24px;
-    height: 24px;
+    right: 8px;
+    bottom: 8px;
+    width: 32px;
+    height: 32px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -212,10 +217,11 @@
 }
 
 .avatarHint {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--text-secondary);
-    line-height: 1.25;
+    line-height: 1.35;
     text-align: center;
+    max-width: 24ch;
 }
 
 .fileInput {
@@ -235,13 +241,31 @@
 
 .settingsSection {
     display: grid;
-    gap: 6px;
+    align-content: start;
+    gap: 12px;
     padding-top: 4px;
 }
 
+/* Every field label reads at the same size and shade, whether it sits
+   straight inside the group or nested in a hint row or a label row.
+   The matching rule for the direct first child is further down, where
+   the field styles live. */
+.fieldGroup span:not([class]) {
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+}
+
+/* ...and occupies the same 22px band, so a row in one column lines up
+   with the row beside it. */
+.fieldGroup > span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+}
+
 .settingsSection + .settingsSection {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding-top: 8px;
+    border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+    padding-inline-start: 24px;
 }
 
 .sectionHeader {
@@ -253,7 +277,7 @@
 }
 
 .sectionHeader h4 {
-    font-size: 0.98rem;
+    font-size: 1.14rem;
     letter-spacing: 0.01em;
 }
 
@@ -297,11 +321,14 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.04),
         0 14px 28px rgba(0, 0, 0, 0.16);
     display: grid;
-    grid-template-rows: auto auto auto;
-    gap: 6px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 24px;
+    row-gap: 14px;
 }
  
 .panelHeader {
+    grid-column: 1 / -1;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -323,33 +350,33 @@
 .formGrid {
      min-width: 0;
      display: grid;
-     gap: 6px;
+     gap: 12px;
      align-content: start;
  }
 
 .preferencePrimaryRow {
     min-width: 0;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
 }
 
 .preferenceSecondaryGrid {
     min-width: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
 }
 
 .profileFieldsColumn {
     display: grid;
-    gap: 6px;
+    gap: 12px;
 }
 
 .profileFieldRow {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
 }
  
 .fieldGroup {
@@ -359,15 +386,15 @@
 }
  
 .fieldGroup > span:first-child {
-    font-size: 0.74rem;
+    font-size: 0.86rem;
     color: var(--text-secondary);
 }
  
 .fieldInput {
     width: 100%;
     min-width: 0;
-    min-height: 34px;
-    padding: 7px 10px;
+    min-height: 42px;
+    padding: 10px 13px;
     box-sizing: border-box;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -376,8 +403,8 @@
         var(--panel-texture);
     background-size: cover, 900px;
     color: var(--text-primary);
-    font-size: 0.76rem;
-    line-height: 1.15;
+    font-size: 0.88rem;
+    line-height: 1.2;
     outline: none;
 }
 
@@ -403,6 +430,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    min-height: 42px;
     text-align: left;
     cursor: pointer;
 }
@@ -418,7 +446,7 @@
 }
 
 .fieldHint {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     color: color-mix(in srgb, var(--text-secondary) 86%, var(--text-primary));
 }
 
@@ -435,12 +463,15 @@
     gap: 8px;
     width: 100%;
     min-width: 0;
+    min-height: 22px;
+    line-height: 1.2;
 }
 
 .labelRow {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    min-height: 22px;
 }
 
 .tooltipShell {
@@ -551,10 +582,12 @@
 }
 
 .passwordFieldButton {
-    min-height: 34px;
+    min-height: 42px;
+    width: 100%;
     justify-content: center;
-    padding-inline: 10px;
-    font-size: 0.76rem;
+    padding-inline: 12px;
+    border-radius: 10px;
+    font-size: 0.88rem;
     opacity: 0.88;
 }
 
@@ -755,7 +788,7 @@
 
      .fieldInput,
      .passwordFieldButton {
-         min-height: 36px;
+         min-height: 40px;
      }
 
      .actionsRow {
@@ -896,13 +929,32 @@
          font-size: 0.96rem;
      }
 
-     .fieldGroup > span:first-child {
-         font-size: 0.72rem;
+     .fieldGroup > span:first-child,
+     .fieldGroup span:not([class]) {
+         font-size: 0.78rem;
      }
 
      .fieldInput,
      .passwordFieldButton {
-         min-height: 34px;
-         font-size: 0.74rem;
+         min-height: 38px;
+         font-size: 0.82rem;
      }
  }
+
+/* --------------------------------------------------
+   The two column account card folds back to one
+-------------------------------------------------- */
+
+@media (max-width: 1080px) {
+
+    .panel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settingsSection + .settingsSection {
+        border-inline-start: 0;
+        padding-inline-start: 0;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+}

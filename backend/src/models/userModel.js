@@ -50,6 +50,20 @@ const userSchema = new mongoose.Schema(
             trim: true,
             maxlength: 24
         },
+        // --------------------------------------------------
+        // GUEST ACCOUNTS
+        // Throwaway accounts created by "Enter as Guest".
+        // Removed, with everything they own, at local midnight.
+        // --------------------------------------------------
+        isGuest: {
+            type: Boolean,
+            default: false,
+            index: true
+        },
+        guestExpiresAt: {
+            type: Date,
+            default: null
+        },
         preferences: {
             payDay: {
                 type: Number,

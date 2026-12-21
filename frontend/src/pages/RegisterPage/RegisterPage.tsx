@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { registerUser } from "../../api/authAPI"
+import { enterAsGuest, registerUser } from "../../api/authAPI"
 import LegalModal from "../../components/reusableComp/LegalModal/LegalModal"
 import { useAuth } from "../../context/AuthContext"
 import { Icons } from "../../utils/iconLibrary"
@@ -16,9 +16,10 @@ import saveMoney from "../../assets/save-money.webp"
 
 interface RegisterPageProps {
     onLoginClick: () => void
+    onBackClick: () => void
 }
 
-function RegisterPage({ onLoginClick }: RegisterPageProps) {
+function RegisterPage({ onLoginClick, onBackClick }: RegisterPageProps) {
     const { setAuthToken } = useAuth()
     const [formData, setFormData] = useState({
         name: "",
@@ -33,6 +34,7 @@ function RegisterPage({ onLoginClick }: RegisterPageProps) {
         confirmPassword: "",
     })
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isGuestLoading, setIsGuestLoading] = useState(false)
     const [errorMessage, setErrorMessage] = useState("")
     const [showPassword, setShowPassword] = useState(false)
     const [showConfirmPassword, setShowConfirmPassword] = useState(false)
@@ -123,6 +125,25 @@ function RegisterPage({ onLoginClick }: RegisterPageProps) {
         }
     }
 
+    const handleGuestEntry = async () => {
+        setIsGuestLoading(true)
+        setErrorMessage("")
+
+        try {
+            const authData = await enterAsGuest()
+
+            setAuthToken(authData.token)
+        } catch (error: any) {
+            setErrorMessage(
+                error?.response?.data?.message ||
+                error?.message ||
+                "Could not open the guest workspace. Please try again."
+            )
+        } finally {
+            setIsGuestLoading(false)
+        }
+    }
+
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault()
 
@@ -171,12 +192,24 @@ function RegisterPage({ onLoginClick }: RegisterPageProps) {
     return (
         <main className={styles.registerPage}>
             <section className={styles.registerShell}>
-                <div className={styles.logoCapsule}>
-                    <img
-                        src={logo}
-                        alt="ExTra Logo"
-                        className={styles.logoImage}
-                    />
+                <div className={styles.shellHeader}>
+                    <button
+                        type="button"
+                        className={styles.backButton}
+                        onClick={onBackClick}
+                        aria-label="Back to home"
+                        title="Back to home"
+                    >
+                        <Icons.back size={16} />
+                    </button>
+
+                    <div className={styles.logoCapsule}>
+                        <img
+                            src={logo}
+                            alt="ExTra Logo"
+                            className={styles.logoImage}
+                        />
+                    </div>
                 </div>
 
                 <div className={styles.panelGrid}>
@@ -307,9 +340,56 @@ function RegisterPage({ onLoginClick }: RegisterPageProps) {
                             </div>
                         </label>
 
-                        <button className="btnBase btnGreenSolid" type="submit">
-                            {isSubmitting ? "Creating Account..." : "Create Account"}
-                        </button>
+                        <label className={styles.legalConsent}>
+                            <input
+                                type="checkbox"
+                                checked={acceptedLegal}
+                                onChange={(event) => setAcceptedLegal(event.target.checked)}
+                                disabled={isSubmitting}
+                            />
+                            <span>
+                                I agree to the{" "}
+                                <button
+                                    type="button"
+                                    className={styles.helperLink}
+                                    onClick={() => setActiveLegalDocument("privacy")}
+                                >
+                                    Data Privacy Policy
+                                </button>
+                                {" "}and{" "}
+                                <button
+                                    type="button"
+                                    className={styles.helperLink}
+                                    onClick={() => setActiveLegalDocument("terms")}
+                                >
+                                    Terms and Conditions
+                                </button>
+                            </span>
+                        </label>
+
+                        <div className={styles.actionRow}>
+                            <button
+                                className="btnBase btnGreenSolid"
+                                type="submit"
+                                disabled={isSubmitting || isGuestLoading}
+                            >
+                                {isSubmitting ? "Creating Account..." : "Create Account"}
+                            </button>
+
+                            <button
+                                className={`btnBase ${styles.guestButton}`}
+                                type="button"
+                                onClick={handleGuestEntry}
+                                disabled={isSubmitting || isGuestLoading}
+                            >
+                                {isGuestLoading ? "Opening Demo..." : "Enter as Guest"}
+                            </button>
+                        </div>
+
+                        <p className={styles.guestHint}>
+                            Guest mode opens a shared demo workspace with sample entries,
+                            reminders and a savings goal. No account needed.
+                        </p>
                     </form>
 
                     <p className={styles.helperText}>
@@ -322,33 +402,6 @@ function RegisterPage({ onLoginClick }: RegisterPageProps) {
                             Login here
                         </button>
                     </p>
-
-                    <label className={styles.legalConsent}>
-                        <input
-                            type="checkbox"
-                            checked={acceptedLegal}
-                            onChange={(event) => setAcceptedLegal(event.target.checked)}
-                            disabled={isSubmitting}
-                        />
-                        <span>
-                            I agree to the{" "}
-                            <button
-                                type="button"
-                                className={styles.helperLink}
-                                onClick={() => setActiveLegalDocument("privacy")}
-                            >
-                                Data Privacy Policy
-                            </button>
-                            {" "}and{" "}
-                            <button
-                                type="button"
-                                className={styles.helperLink}
-                                onClick={() => setActiveLegalDocument("terms")}
-                            >
-                                Terms and Conditions
-                            </button>
-                        </span>
-                    </label>
 
                     {errorMessage && (
                         <div className={styles.warningCloud} role="alert">
